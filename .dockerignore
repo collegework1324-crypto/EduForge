@@ -1,0 +1,11 @@
+.git
+.gitignore
+build
+target
+scratch
+.idea
+.vscode
+*.log
+.env
+.env.*
+tomcat.*/

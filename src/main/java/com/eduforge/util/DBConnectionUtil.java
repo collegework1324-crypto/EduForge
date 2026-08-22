@@ -20,15 +20,29 @@ public class DBConnectionUtil {
         return defaultValue;
     }
 
-    private static String getURL() {
-        return getEnvOrDefault("DB_URL", "MYSQLURL", DEFAULT_URL);
+    public static String getURL() {
+        String dbUrl = getEnvOrDefault("DB_URL", "MYSQL_URL", null);
+        if (dbUrl != null) return dbUrl;
+
+        String databaseUrl = System.getenv("DATABASE_URL");
+        if (databaseUrl != null && !databaseUrl.trim().isEmpty()) return databaseUrl.trim();
+
+        String mysqlHost = System.getenv("MYSQLHOST");
+        String mysqlPort = getEnvOrDefault("MYSQLPORT", null, "3306");
+        String mysqlDb = getEnvOrDefault("MYSQLDATABASE", "MYSQL_DATABASE", "eduforge");
+
+        if (mysqlHost != null && !mysqlHost.trim().isEmpty()) {
+            return "jdbc:mysql://" + mysqlHost.trim() + ":" + mysqlPort + "/" + mysqlDb + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true";
+        }
+
+        return DEFAULT_URL;
     }
 
-    private static String getUser() {
+    public static String getUser() {
         return getEnvOrDefault("DB_USER", "MYSQLUSER", DEFAULT_USER);
     }
 
-    private static String getPassword() {
+    public static String getPassword() {
         return getEnvOrDefault("DB_PASSWORD", "MYSQLPASSWORD", DEFAULT_PASSWORD);
     }
 
