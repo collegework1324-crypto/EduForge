@@ -48,7 +48,6 @@ public class PracticeServlet extends HttpServlet {
 
         req.setAttribute("selectedTopic", selectedTopic);
         req.setAttribute("questions", questions);
-        req.setAttribute("allTopics", topicDAO.getAllTopics());
         req.setAttribute("selectedType", type);
 
         req.getRequestDispatcher("/WEB-INF/jsp/student/practice.jsp").forward(req, resp);
