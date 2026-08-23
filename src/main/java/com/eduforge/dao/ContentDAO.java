@@ -24,10 +24,11 @@ public class ContentDAO {
                     content.setSummary(rs.getString("summary"));
                     content.setCreatedAt(rs.getTimestamp("created_at"));
 
-                    content.setDefinitions(getDefinitionsByTopic(topicId));
-                    content.setExamples(getExamplesByTopic(topicId));
-                    content.setFormulas(getFormulasByTopic(topicId));
-                    content.setImportantPoints(getImportantPointsByTopic(topicId));
+                    // Pass open connection to prevent nested connection pool acquisition
+                    content.setDefinitions(getDefinitionsByTopic(conn, topicId));
+                    content.setExamples(getExamplesByTopic(conn, topicId));
+                    content.setFormulas(getFormulasByTopic(conn, topicId));
+                    content.setImportantPoints(getImportantPointsByTopic(conn, topicId));
                     return content;
                 }
             }
@@ -70,10 +71,18 @@ public class ContentDAO {
     }
 
     public List<Definition> getDefinitionsByTopic(int topicId) {
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            return getDefinitionsByTopic(conn, topicId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
+    public List<Definition> getDefinitionsByTopic(Connection conn, int topicId) throws SQLException {
         List<Definition> list = new ArrayList<>();
         String sql = "SELECT * FROM definitions WHERE topic_id = ? ORDER BY id ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, topicId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -86,8 +95,6 @@ public class ContentDAO {
                     list.add(d);
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return list;
     }
@@ -120,10 +127,18 @@ public class ContentDAO {
     }
 
     public List<Example> getExamplesByTopic(int topicId) {
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            return getExamplesByTopic(conn, topicId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
+    public List<Example> getExamplesByTopic(Connection conn, int topicId) throws SQLException {
         List<Example> list = new ArrayList<>();
         String sql = "SELECT * FROM examples WHERE topic_id = ? ORDER BY id ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, topicId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -137,8 +152,6 @@ public class ContentDAO {
                     list.add(ex);
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return list;
     }
@@ -172,10 +185,18 @@ public class ContentDAO {
     }
 
     public List<Formula> getFormulasByTopic(int topicId) {
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            return getFormulasByTopic(conn, topicId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
+    public List<Formula> getFormulasByTopic(Connection conn, int topicId) throws SQLException {
         List<Formula> list = new ArrayList<>();
         String sql = "SELECT * FROM formulas WHERE topic_id = ? ORDER BY id ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, topicId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -188,8 +209,6 @@ public class ContentDAO {
                     list.add(f);
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return list;
     }
@@ -222,10 +241,18 @@ public class ContentDAO {
     }
 
     public List<ImportantPoint> getImportantPointsByTopic(int topicId) {
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            return getImportantPointsByTopic(conn, topicId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
+    public List<ImportantPoint> getImportantPointsByTopic(Connection conn, int topicId) throws SQLException {
         List<ImportantPoint> list = new ArrayList<>();
         String sql = "SELECT * FROM important_points WHERE topic_id = ? ORDER BY point_order ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, topicId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -237,8 +264,6 @@ public class ContentDAO {
                     list.add(p);
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return list;
     }

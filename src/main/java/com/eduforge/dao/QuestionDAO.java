@@ -24,7 +24,7 @@ public class QuestionDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Question q = mapQuestion(rs);
-                    populateQuestionDetails(q);
+                    populateQuestionDetails(q, conn);
                     list.add(q);
                 }
             }
@@ -48,7 +48,7 @@ public class QuestionDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Question q = mapQuestion(rs);
-                    populateQuestionDetails(q);
+                    populateQuestionDetails(q, conn);
                     list.add(q);
                 }
             }
@@ -71,7 +71,7 @@ public class QuestionDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Question q = mapQuestion(rs);
-                    populateQuestionDetails(q);
+                    populateQuestionDetails(q, conn);
                     list.add(q);
                 }
             }
@@ -93,7 +93,7 @@ public class QuestionDAO {
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Question q = mapQuestion(rs);
-                populateQuestionDetails(q);
+                populateQuestionDetails(q, conn);
                 list.add(q);
             }
         } catch (SQLException e) {
@@ -114,7 +114,7 @@ public class QuestionDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     Question q = mapQuestion(rs);
-                    populateQuestionDetails(q);
+                    populateQuestionDetails(q, conn);
                     return q;
                 }
             }
@@ -204,10 +204,18 @@ public class QuestionDAO {
     }
 
     public List<MCQOption> getMCQOptions(int questionId) {
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            return getMCQOptions(conn, questionId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
+    public List<MCQOption> getMCQOptions(Connection conn, int questionId) throws SQLException {
         List<MCQOption> list = new ArrayList<>();
         String sql = "SELECT * FROM mcq_options WHERE question_id = ? ORDER BY option_label ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, questionId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -220,16 +228,22 @@ public class QuestionDAO {
                     list.add(opt);
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return list;
     }
 
     public CodingDetail getCodingDetail(int questionId) {
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            return getCodingDetail(conn, questionId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public CodingDetail getCodingDetail(Connection conn, int questionId) throws SQLException {
         String sql = "SELECT * FROM coding_details WHERE question_id = ?";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, questionId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -246,8 +260,6 @@ public class QuestionDAO {
                     return cd;
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return null;
     }
@@ -267,11 +279,11 @@ public class QuestionDAO {
         return q;
     }
 
-    private void populateQuestionDetails(Question q) {
+    private void populateQuestionDetails(Question q, Connection conn) throws SQLException {
         if ("MCQ".equalsIgnoreCase(q.getQuestionType())) {
-            q.setOptions(getMCQOptions(q.getId()));
+            q.setOptions(getMCQOptions(conn, q.getId()));
         } else if ("PROGRAMMING".equalsIgnoreCase(q.getQuestionType())) {
-            q.setCodingDetail(getCodingDetail(q.getId()));
+            q.setCodingDetail(getCodingDetail(conn, q.getId()));
         }
     }
 }

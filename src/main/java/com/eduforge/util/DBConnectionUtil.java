@@ -68,14 +68,22 @@ public class DBConnectionUtil {
             config.setUsername(getUser());
             config.setPassword(getPassword());
             config.setDriverClassName("com.mysql.cj.jdbc.Driver");
-            config.setMaximumPoolSize(10);
-            config.setMinimumIdle(2);
+            
+            // Optimized pool sizing & TCP keepalive settings for cloud environment
+            config.setMaximumPoolSize(20);
+            config.setMinimumIdle(5);
             config.setIdleTimeout(30000);
             config.setConnectionTimeout(10000);
             config.setMaxLifetime(600000);
+            config.setKeepaliveTime(30000);
+            config.setValidationTimeout(2000);
+            config.setConnectionTestQuery("SELECT 1");
+            config.setLeakDetectionThreshold(15000);
+
             config.addDataSourceProperty("cachePrepStmts", "true");
             config.addDataSourceProperty("prepStmtCacheSize", "250");
             config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+            config.addDataSourceProperty("useServerPrepStmts", "true");
 
             dataSource = new HikariDataSource(config);
         } catch (Exception e) {
