@@ -70,14 +70,14 @@ public class DBConnectionUtil {
             config.setDriverClassName("com.mysql.cj.jdbc.Driver");
             
             // Production resilient HikariCP configuration
-            config.setMaximumPoolSize(15);
-            config.setMinimumIdle(3);
+            config.setMaximumPoolSize(10);
+            config.setMinimumIdle(0); // On-demand allocation for cloud proxy connections
             config.setIdleTimeout(30000);
-            config.setConnectionTimeout(15000);
+            config.setConnectionTimeout(30000); // 30s timeout
             config.setMaxLifetime(600000);
             config.setKeepaliveTime(30000);
             config.setValidationTimeout(3000);
-            config.setInitializationFailTimeout(0); // Asynchronous initialization for cloud environments
+            config.setInitializationFailTimeout(0); // Asynchronous initialization
 
             config.addDataSourceProperty("cachePrepStmts", "true");
             config.addDataSourceProperty("prepStmtCacheSize", "250");
