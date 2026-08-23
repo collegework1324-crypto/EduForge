@@ -5,8 +5,9 @@ COPY . .
 
 RUN mkdir -p /app/app_classes && \
     find src/main/java -name "*.java" > sources.txt && \
+    tr -d '\r' < sources.txt > sources_unix.txt && \
     CP=$(echo lib/*.jar | tr ' ' ':') && \
-    javac -encoding UTF-8 -cp "$CP" -d /app/app_classes @sources.txt
+    javac -encoding UTF-8 -cp "$CP" -d /app/app_classes @sources_unix.txt
 
 FROM eclipse-temurin:21-jre-alpine
 
