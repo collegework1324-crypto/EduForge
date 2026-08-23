@@ -4,10 +4,14 @@ WORKDIR /app
 COPY . .
 
 RUN mkdir -p /app/app_classes && \
-    find src/main/java -name "*.java" > sources.txt && \
-    tr -d '\r' < sources.txt > sources_unix.txt && \
     CP=$(echo lib/*.jar | tr ' ' ':') && \
-    javac -encoding UTF-8 -cp "$CP" -d /app/app_classes @sources_unix.txt
+    javac -encoding UTF-8 -cp "$CP" -d /app/app_classes \
+    src/main/java/com/eduforge/*.java \
+    src/main/java/com/eduforge/controller/*.java \
+    src/main/java/com/eduforge/dao/*.java \
+    src/main/java/com/eduforge/model/*.java \
+    src/main/java/com/eduforge/service/*.java \
+    src/main/java/com/eduforge/util/*.java
 
 FROM eclipse-temurin:21-jre-alpine
 
