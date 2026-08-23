@@ -7,7 +7,9 @@ import com.eduforge.util.DBConnectionUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class QuestionDAO {
 
@@ -23,11 +25,10 @@ public class QuestionDAO {
             ps.setInt(1, topicId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Question q = mapQuestion(rs);
-                    populateQuestionDetails(q, conn);
-                    list.add(q);
+                    list.add(mapQuestion(rs));
                 }
             }
+            populateQuestionDetailsForList(list, conn);
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -47,11 +48,10 @@ public class QuestionDAO {
             ps.setString(2, questionType);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Question q = mapQuestion(rs);
-                    populateQuestionDetails(q, conn);
-                    list.add(q);
+                    list.add(mapQuestion(rs));
                 }
             }
+            populateQuestionDetailsForList(list, conn);
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -70,11 +70,10 @@ public class QuestionDAO {
             ps.setString(1, questionType);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Question q = mapQuestion(rs);
-                    populateQuestionDetails(q, conn);
-                    list.add(q);
+                    list.add(mapQuestion(rs));
                 }
             }
+            populateQuestionDetailsForList(list, conn);
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -92,10 +91,9 @@ public class QuestionDAO {
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                Question q = mapQuestion(rs);
-                populateQuestionDetails(q, conn);
-                list.add(q);
+                list.add(mapQuestion(rs));
             }
+            populateQuestionDetailsForList(list, conn);
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -262,6 +260,88 @@ public class QuestionDAO {
             }
         }
         return null;
+    }
+
+    public void populateQuestionDetailsForList(List<Question> list, Connection conn) throws SQLException {
+        if (list == null || list.isEmpty()) return;
+
+        List<Integer> mcqQuestionIds = new ArrayList<>();
+        List<Integer> progQuestionIds = new ArrayList<>();
+        Map<Integer, Question> questionMap = new HashMap<>();
+
+        for (Question q : list) {
+            questionMap.put(q.getId(), q);
+            if ("MCQ".equalsIgnoreCase(q.getQuestionType())) {
+                q.setOptions(new ArrayList<>());
+                mcqQuestionIds.add(q.getId());
+            } else if ("PROGRAMMING".equalsIgnoreCase(q.getQuestionType())) {
+                progQuestionIds.add(q.getId());
+            }
+        }
+
+        // 1. Batch load MCQ options in a single SQL query
+        if (!mcqQuestionIds.isEmpty()) {
+            StringBuilder sb = new StringBuilder("SELECT * FROM mcq_options WHERE question_id IN (");
+            for (int i = 0; i < mcqQuestionIds.size(); i++) {
+                sb.append(i > 0 ? ",?" : "?");
+            }
+            sb.append(") ORDER BY question_id, option_label ASC");
+
+            try (PreparedStatement ps = conn.prepareStatement(sb.toString())) {
+                for (int i = 0; i < mcqQuestionIds.size(); i++) {
+                    ps.setInt(i + 1, mcqQuestionIds.get(i));
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        int qId = rs.getInt("question_id");
+                        Question q = questionMap.get(qId);
+                        if (q != null && q.getOptions() != null) {
+                            MCQOption opt = new MCQOption();
+                            opt.setId(rs.getInt("id"));
+                            opt.setQuestionId(qId);
+                            opt.setOptionLabel(rs.getString("option_label"));
+                            opt.setOptionText(rs.getString("option_text"));
+                            opt.setCorrect(rs.getBoolean("is_correct"));
+                            q.getOptions().add(opt);
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Batch load Coding details in a single SQL query
+        if (!progQuestionIds.isEmpty()) {
+            StringBuilder sb = new StringBuilder("SELECT * FROM coding_details WHERE question_id IN (");
+            for (int i = 0; i < progQuestionIds.size(); i++) {
+                sb.append(i > 0 ? ",?" : "?");
+            }
+            sb.append(")");
+
+            try (PreparedStatement ps = conn.prepareStatement(sb.toString())) {
+                for (int i = 0; i < progQuestionIds.size(); i++) {
+                    ps.setInt(i + 1, progQuestionIds.get(i));
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        int qId = rs.getInt("question_id");
+                        Question q = questionMap.get(qId);
+                        if (q != null) {
+                            CodingDetail cd = new CodingDetail();
+                            cd.setId(rs.getInt("id"));
+                            cd.setQuestionId(qId);
+                            cd.setProblemStatement(rs.getString("problem_statement"));
+                            cd.setInputFormat(rs.getString("input_format"));
+                            cd.setOutputFormat(rs.getString("output_format"));
+                            cd.setSampleInput(rs.getString("sample_input"));
+                            cd.setSampleOutput(rs.getString("sample_output"));
+                            cd.setReferenceSolution(rs.getString("reference_solution"));
+                            cd.setLanguage(rs.getString("language"));
+                            q.setCodingDetail(cd);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private Question mapQuestion(ResultSet rs) throws SQLException {

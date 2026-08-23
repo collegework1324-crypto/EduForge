@@ -107,12 +107,11 @@ public class TestDAO {
                     q.setExplanation(rs.getString("explanation"));
                     q.setTopicTitle(rs.getString("topic_title"));
                     q.setSubjectName(rs.getString("subject_name"));
-                    if ("MCQ".equalsIgnoreCase(q.getQuestionType())) {
-                        q.setOptions(questionDAO.getMCQOptions(conn, q.getId()));
-                    }
                     list.add(q);
                 }
             }
+            // Batch load MCQ options and coding details across all test questions in 1 query
+            questionDAO.populateQuestionDetailsForList(list, conn);
         }
         return list;
     }
