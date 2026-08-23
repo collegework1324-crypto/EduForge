@@ -1,7 +1,4 @@
 .git
 .idea
 .vscode
-scratch
-target
-build
 *.log
