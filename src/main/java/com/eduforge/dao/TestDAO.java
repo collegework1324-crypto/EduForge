@@ -66,7 +66,7 @@ public class TestDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     Test test = mapTest(rs);
-                    test.setQuestions(getQuestionsForTest(id));
+                    test.setQuestions(getQuestionsForTest(conn, id));
                     return test;
                 }
             }
@@ -77,6 +77,15 @@ public class TestDAO {
     }
 
     public List<Question> getQuestionsForTest(int testId) {
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            return getQuestionsForTest(conn, testId);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
+    public List<Question> getQuestionsForTest(Connection conn, int testId) throws SQLException {
         List<Question> list = new ArrayList<>();
         String sql = "SELECT q.*, t.title AS topic_title, sub.name AS subject_name " +
                      "FROM test_questions tq " +
@@ -84,8 +93,7 @@ public class TestDAO {
                      "JOIN topics t ON q.topic_id = t.id " +
                      "JOIN subjects sub ON t.subject_id = sub.id " +
                      "WHERE tq.test_id = ? ORDER BY tq.question_order ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, testId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -100,13 +108,11 @@ public class TestDAO {
                     q.setTopicTitle(rs.getString("topic_title"));
                     q.setSubjectName(rs.getString("subject_name"));
                     if ("MCQ".equalsIgnoreCase(q.getQuestionType())) {
-                        q.setOptions(questionDAO.getMCQOptions(q.getId()));
+                        q.setOptions(questionDAO.getMCQOptions(conn, q.getId()));
                     }
                     list.add(q);
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return list;
     }
@@ -247,7 +253,7 @@ public class TestDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     TestAttempt ta = mapAttempt(rs);
-                    ta.setAnswers(getAnswersForAttempt(attemptId));
+                    ta.setAnswers(getAnswersForAttempt(conn, attemptId));
                     return ta;
                 }
             }
@@ -257,14 +263,13 @@ public class TestDAO {
         return null;
     }
 
-    private List<TestAnswer> getAnswersForAttempt(int attemptId) {
+    private List<TestAnswer> getAnswersForAttempt(Connection conn, int attemptId) throws SQLException {
         List<TestAnswer> list = new ArrayList<>();
         String sql = "SELECT ans.*, q.question_text, q.question_type, q.explanation " +
                      "FROM test_answers ans " +
                      "JOIN questions q ON ans.question_id = q.id " +
                      "WHERE ans.attempt_id = ? ORDER BY ans.id ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, attemptId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -283,8 +288,6 @@ public class TestDAO {
                     list.add(ans);
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
         return list;
     }
