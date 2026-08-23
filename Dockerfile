@@ -5,13 +5,7 @@ COPY . .
 
 RUN mkdir -p /app/app_classes && \
     CP=$(echo lib/*.jar | tr ' ' ':') && \
-    javac -encoding UTF-8 -cp "$CP" -d /app/app_classes \
-    src/main/java/com/eduforge/*.java \
-    src/main/java/com/eduforge/controller/*.java \
-    src/main/java/com/eduforge/dao/*.java \
-    src/main/java/com/eduforge/model/*.java \
-    src/main/java/com/eduforge/service/*.java \
-    src/main/java/com/eduforge/util/*.java
+    find src/main/java -name "*.java" | xargs javac -encoding UTF-8 -cp "$CP" -d /app/app_classes
 
 FROM eclipse-temurin:21-jre-alpine
 
