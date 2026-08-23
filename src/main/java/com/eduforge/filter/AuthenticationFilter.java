@@ -32,7 +32,7 @@ public class AuthenticationFilter implements Filter {
 
         // Public URLs
         if (path.equals("/") || path.equals("/index.jsp") || path.equals("/home") || path.equals("/login") 
-                || path.equals("/register") || path.equals("/logout") || path.startsWith("/auth/")) {
+                || path.equals("/register") || path.equals("/logout") || path.equals("/health") || path.startsWith("/auth/")) {
             chain.doFilter(request, response);
             return;
         }
