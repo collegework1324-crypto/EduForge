@@ -20,14 +20,15 @@ public class QuestionDAO {
                      "JOIN topics t ON q.topic_id = t.id " +
                      "JOIN subjects sub ON t.subject_id = sub.id " +
                      "WHERE q.topic_id = ? ORDER BY q.id ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, topicId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapQuestion(rs));
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, topicId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        list.add(mapQuestion(rs));
+                    }
                 }
-            }
+            } // Close PreparedStatement before executing secondary batch queries
             populateQuestionDetailsForList(list, conn);
         } catch (SQLException e) {
             e.printStackTrace();
@@ -42,15 +43,16 @@ public class QuestionDAO {
                      "JOIN topics t ON q.topic_id = t.id " +
                      "JOIN subjects sub ON t.subject_id = sub.id " +
                      "WHERE q.topic_id = ? AND q.question_type = ? ORDER BY q.id ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, topicId);
-            ps.setString(2, questionType);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapQuestion(rs));
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, topicId);
+                ps.setString(2, questionType);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        list.add(mapQuestion(rs));
+                    }
                 }
-            }
+            } // Close PreparedStatement before executing secondary batch queries
             populateQuestionDetailsForList(list, conn);
         } catch (SQLException e) {
             e.printStackTrace();
@@ -65,14 +67,15 @@ public class QuestionDAO {
                      "JOIN topics t ON q.topic_id = t.id " +
                      "JOIN subjects sub ON t.subject_id = sub.id " +
                      "WHERE q.question_type = ? ORDER BY q.id ASC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, questionType);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapQuestion(rs));
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, questionType);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        list.add(mapQuestion(rs));
+                    }
                 }
-            }
+            } // Close PreparedStatement before executing secondary batch queries
             populateQuestionDetailsForList(list, conn);
         } catch (SQLException e) {
             e.printStackTrace();
@@ -87,12 +90,13 @@ public class QuestionDAO {
                      "JOIN topics t ON q.topic_id = t.id " +
                      "JOIN subjects sub ON t.subject_id = sub.id " +
                      "ORDER BY q.id DESC";
-        try (Connection conn = DBConnectionUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(mapQuestion(rs));
-            }
+        try (Connection conn = DBConnectionUtil.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapQuestion(rs));
+                }
+            } // Close PreparedStatement before executing secondary batch queries
             populateQuestionDetailsForList(list, conn);
         } catch (SQLException e) {
             e.printStackTrace();

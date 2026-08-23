@@ -71,18 +71,18 @@ public class DBConnectionUtil {
             
             // Production resilient HikariCP configuration
             config.setMaximumPoolSize(10);
-            config.setMinimumIdle(0); // On-demand allocation for cloud proxy connections
+            config.setMinimumIdle(0);
             config.setIdleTimeout(30000);
-            config.setConnectionTimeout(30000); // 30s timeout
+            config.setConnectionTimeout(30000);
             config.setMaxLifetime(600000);
             config.setKeepaliveTime(30000);
             config.setValidationTimeout(3000);
-            config.setInitializationFailTimeout(0); // Asynchronous initialization
+            config.setInitializationFailTimeout(0);
 
             config.addDataSourceProperty("cachePrepStmts", "true");
             config.addDataSourceProperty("prepStmtCacheSize", "250");
             config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
-            config.addDataSourceProperty("useServerPrepStmts", "true");
+            config.addDataSourceProperty("useServerPrepStmts", "false");
             config.addDataSourceProperty("connectTimeout", "10000");
             config.addDataSourceProperty("socketTimeout", "30000");
 
