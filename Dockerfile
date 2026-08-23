@@ -1,4 +1,4 @@
-# Stage 1: Build shaded executable fat JAR with Maven
+# Stage 1: Build shaded executable fat JAR with Maven and populate WEB-INF/classes
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /app
@@ -6,7 +6,9 @@ COPY pom.xml .
 COPY lib ./lib
 COPY src ./src
 
-RUN mvn -DskipTests clean package
+RUN mvn -DskipTests clean package && \
+    mkdir -p src/main/webapp/WEB-INF/classes && \
+    cp -r target/classes/* src/main/webapp/WEB-INF/classes/
 
 # Stage 2: Ultra-lightweight JDK 21 Runtime Container
 FROM eclipse-temurin:21-jre-alpine
