@@ -10,8 +10,8 @@ import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet("/student/dashboard")
 public class StudentDashboardServlet extends HttpServlet {
@@ -54,7 +54,7 @@ public class StudentDashboardServlet extends HttpServlet {
         req.setAttribute("overallAccuracy", String.format("%.1f", overallAccuracy));
         req.setAttribute("testsCompleted", testsCompleted);
 
-        // Subject progress list
+        // Subject progress list (Batched SQL Query Optimization)
         List<Subject> subjects = null;
         if (user.getCourseId() != null) {
             subjects = subjectDAO.getSubjectsByCourseId(user.getCourseId());
@@ -62,9 +62,11 @@ public class StudentDashboardServlet extends HttpServlet {
         if (subjects == null || subjects.isEmpty()) {
             subjects = subjectDAO.getAllSubjects();
         }
+
+        Map<Integer, Double> progressMap = progressDAO.getSubjectProgressPercentagesForStudent(user.getId());
         for (Subject sub : subjects) {
-            double pct = progressDAO.getSubjectProgressPercentage(user.getId(), sub.getId());
-            sub.setProgressPercentage(pct);
+            Double pct = progressMap.get(sub.getId());
+            sub.setProgressPercentage(pct != null ? pct : 0.0);
         }
         req.setAttribute("subjects", subjects);
 

@@ -6,7 +6,9 @@ import com.eduforge.util.DBConnectionUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ProgressDAO {
 
@@ -163,6 +165,27 @@ public class ProgressDAO {
             e.printStackTrace();
         }
         return 0.0;
+    }
+
+    public Map<Integer, Double> getSubjectProgressPercentagesForStudent(int userId) {
+        Map<Integer, Double> map = new HashMap<>();
+        String sql = "SELECT t.subject_id, " +
+                     "  (COUNT(CASE WHEN stp.status = 'COMPLETED' THEN 1 END) * 100.0 / COUNT(t.id)) AS progress_pct " +
+                     "FROM topics t " +
+                     "LEFT JOIN student_topic_progress stp ON t.id = stp.topic_id AND stp.user_id = ? " +
+                     "GROUP BY t.subject_id";
+        try (Connection conn = DBConnectionUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    map.put(rs.getInt("subject_id"), rs.getDouble("progress_pct"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return map;
     }
 
     public int getTotalQuestionsAttempted(int userId) {

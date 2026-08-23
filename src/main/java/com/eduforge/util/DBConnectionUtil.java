@@ -1,7 +1,9 @@
 package com.eduforge.util;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class DBConnectionUtil {
@@ -9,6 +11,8 @@ public class DBConnectionUtil {
     private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/eduforge?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true";
     private static final String DEFAULT_USER = "root";
     private static final String DEFAULT_PASSWORD = "root123";
+
+    private static HikariDataSource dataSource;
 
     private static String getEnv(String key) {
         String val = System.getenv(key);
@@ -59,14 +63,31 @@ public class DBConnectionUtil {
     static {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            e.printStackTrace();
-            throw new RuntimeException("Failed to register MySQL JDBC Driver", e);
+            HikariConfig config = new HikariConfig();
+            config.setJdbcUrl(getURL());
+            config.setUsername(getUser());
+            config.setPassword(getPassword());
+            config.setDriverClassName("com.mysql.cj.jdbc.Driver");
+            config.setMaximumPoolSize(10);
+            config.setMinimumIdle(2);
+            config.setIdleTimeout(30000);
+            config.setConnectionTimeout(10000);
+            config.setMaxLifetime(600000);
+            config.addDataSourceProperty("cachePrepStmts", "true");
+            config.addDataSourceProperty("prepStmtCacheSize", "250");
+            config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+
+            dataSource = new HikariDataSource(config);
+        } catch (Exception e) {
+            System.err.println("HikariCP pool initialization fallback: " + e.getMessage());
         }
     }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(getURL(), getUser(), getPassword());
+        if (dataSource != null && !dataSource.isClosed()) {
+            return dataSource.getConnection();
+        }
+        return java.sql.DriverManager.getConnection(getURL(), getUser(), getPassword());
     }
 
     public static void closeConnection(Connection conn) {
