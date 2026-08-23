@@ -8,7 +8,7 @@ import java.sql.SQLException;
 
 public class DBConnectionUtil {
 
-    private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/eduforge?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true";
+    private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/eduforge?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true&connectTimeout=10000&socketTimeout=30000&autoReconnect=true";
     private static final String DEFAULT_USER = "root";
     private static final String DEFAULT_PASSWORD = "root123";
 
@@ -28,8 +28,8 @@ public class DBConnectionUtil {
             if (url.startsWith("mysql://")) {
                 url = "jdbc:" + url;
             }
-            if (!url.contains("useSSL=")) {
-                url += (url.contains("?") ? "&" : "?") + "useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true";
+            if (!url.contains("connectTimeout=")) {
+                url += (url.contains("?") ? "&" : "?") + "useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true&connectTimeout=10000&socketTimeout=30000&autoReconnect=true";
             }
             return url;
         }
@@ -41,7 +41,7 @@ public class DBConnectionUtil {
         if (db == null) db = getEnv("MYSQL_DATABASE");
 
         if (host != null) {
-            return "jdbc:mysql://" + host + ":" + port + "/" + (db != null ? db : "railway") + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true";
+            return "jdbc:mysql://" + host + ":" + port + "/" + (db != null ? db : "railway") + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true&connectTimeout=10000&socketTimeout=30000&autoReconnect=true";
         }
 
         return DEFAULT_URL;
@@ -69,25 +69,26 @@ public class DBConnectionUtil {
             config.setPassword(getPassword());
             config.setDriverClassName("com.mysql.cj.jdbc.Driver");
             
-            // Optimized pool sizing & TCP keepalive settings for cloud environment
-            config.setMaximumPoolSize(20);
-            config.setMinimumIdle(5);
+            // Production resilient HikariCP configuration
+            config.setMaximumPoolSize(15);
+            config.setMinimumIdle(3);
             config.setIdleTimeout(30000);
-            config.setConnectionTimeout(10000);
+            config.setConnectionTimeout(15000);
             config.setMaxLifetime(600000);
             config.setKeepaliveTime(30000);
-            config.setValidationTimeout(2000);
-            config.setConnectionTestQuery("SELECT 1");
-            config.setLeakDetectionThreshold(15000);
+            config.setValidationTimeout(3000);
+            config.setInitializationFailTimeout(0); // Asynchronous initialization for cloud environments
 
             config.addDataSourceProperty("cachePrepStmts", "true");
             config.addDataSourceProperty("prepStmtCacheSize", "250");
             config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
             config.addDataSourceProperty("useServerPrepStmts", "true");
+            config.addDataSourceProperty("connectTimeout", "10000");
+            config.addDataSourceProperty("socketTimeout", "30000");
 
             dataSource = new HikariDataSource(config);
         } catch (Exception e) {
-            System.err.println("HikariCP pool initialization fallback: " + e.getMessage());
+            System.err.println("HikariCP pool initialization error: " + e.getMessage());
         }
     }
 
