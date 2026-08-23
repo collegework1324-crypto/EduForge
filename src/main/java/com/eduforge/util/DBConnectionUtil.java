@@ -71,29 +71,29 @@ public class DBConnectionUtil {
             
             // Production resilient HikariCP configuration
             config.setMaximumPoolSize(10);
-            config.setMinimumIdle(0);
-            config.setIdleTimeout(30000);
+            config.setMinimumIdle(2);
+            config.setIdleTimeout(60000);
             config.setConnectionTimeout(30000);
-            config.setMaxLifetime(600000);
+            config.setMaxLifetime(1800000);
             config.setKeepaliveTime(30000);
-            config.setValidationTimeout(3000);
-            config.setInitializationFailTimeout(0);
+            config.setValidationTimeout(5000);
+            config.setInitializationFailTimeout(0); // Guarantees async startup without null pool
 
             config.addDataSourceProperty("cachePrepStmts", "true");
             config.addDataSourceProperty("prepStmtCacheSize", "250");
             config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
-            config.addDataSourceProperty("useServerPrepStmts", "false");
             config.addDataSourceProperty("connectTimeout", "10000");
             config.addDataSourceProperty("socketTimeout", "30000");
 
             dataSource = new HikariDataSource(config);
         } catch (Exception e) {
             System.err.println("HikariCP pool initialization error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     public static Connection getConnection() throws SQLException {
-        if (dataSource != null && !dataSource.isClosed()) {
+        if (dataSource != null) {
             return dataSource.getConnection();
         }
         return java.sql.DriverManager.getConnection(getURL(), getUser(), getPassword());
