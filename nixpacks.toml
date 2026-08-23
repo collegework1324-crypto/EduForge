@@ -1,7 +1,7 @@
-[providers]
-providers = ["java"]
+[phases.setup]
+nixPkgs = ["jdk21", "maven"]
 
-[build]
+[phases.build]
 cmds = ["mvn -DskipTests clean package"]
 
 [start]
